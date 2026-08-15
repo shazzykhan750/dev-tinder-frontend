@@ -1,9 +1,98 @@
-import React from "react";
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:3001/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          emailId: email.trim(),
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      console.log("Login successful:", data);
+    } catch (err) {
+      console.error("Login error:", err);
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div>
-      <h1>Login</h1>
+    <div className=" flex items-center justify-center">
+      <form onSubmit={handleSubmit}>
+        <fieldset
+          disabled={loading}
+          className="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4"
+        >
+          <h2 className="font-bold text-2xl">Login</h2>
+
+          <label className="label">Email</label>
+
+          <input
+            type="email"
+            className="input"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+
+          <label className="label">Password</label>
+
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              className="input w-full pr-10"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+
+          {error && <p className="text-error text-sm mt-2">{error}</p>}
+
+          <button type="submit" className="btn btn-neutral mt-4">
+            {loading ? "Logging in..." : "Login"}
+          </button>
+        </fieldset>
+      </form>
     </div>
   );
 };
