@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
+import { useDispatch } from "react-redux";
+import { addUser } from "../utils/slices/userSlice";
+
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -8,6 +11,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const disptach = useDispatch();
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -32,6 +36,8 @@ const Login = () => {
       if (!response.ok) {
         throw new Error(data.message || "Login failed");
       }
+
+      disptach(addUser(data));
 
       console.log("Login successful:", data);
     } catch (err) {
