@@ -3,7 +3,8 @@ import { Eye, EyeOff } from "lucide-react";
 
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/slices/userSlice";
-
+import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../utils/constants";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,6 +13,7 @@ const Login = () => {
   const [error, setError] = useState("");
 
   const disptach = useDispatch();
+  const navigate = useNavigate();
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -19,7 +21,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:3001/login", {
+      const response = await fetch(BASE_URL + "/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -37,9 +39,10 @@ const Login = () => {
         throw new Error(data.message || "Login failed");
       }
 
-      disptach(addUser(data));
+      disptach(addUser(data.user));
+      navigate("/");
 
-      console.log("Login successful:", data);
+      console.log(data.user);
     } catch (err) {
       console.error("Login error:", err);
       setError(err.message || "Something went wrong");
