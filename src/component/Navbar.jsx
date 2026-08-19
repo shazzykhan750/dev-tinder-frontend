@@ -1,23 +1,36 @@
 import React from "react";
-import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { removeUser } from "../utils/slices/userSlice";
-import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../utils/constants";
 
 const Navbar = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const loggedInUser = useSelector((state) => state.user);
 
-  const navigate = useNavigate();
-  const handleLogout = () => {
-    dispatch(removeUser());
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      await fetch(BASE_URL + "/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      dispatch(removeUser());
+
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   return (
     <div className="navbar bg-base-300 shadow-sm">
       <div className="flex-1">
-        <a className="btn btn-ghost text-xl">DevTinder</a>
+        <Link to="/feed" className="btn btn-ghost text-xl">
+          DevTinder
+        </Link>
       </div>
 
       <div className="flex items-center gap-3">
@@ -48,22 +61,28 @@ const Navbar = () => {
             className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
           >
             <li>
-              <a className="justify-between">
-                Profile
-                <span className="badge">New</span>
-              </a>
+              <Link to="/profile">Profile</Link>
+            </li>
+            <li>
+              <Link to="/connection">Connections</Link>
+            </li>
+            <li>
+              <Link to="/request">Requests</Link>
             </li>
 
             <li>
-              <a>My account</a>
+              <button type="button">My account</button>
             </li>
 
             <li>
-              <a>Settings</a>
+              <button type="button">Settings</button>
             </li>
+
             {loggedInUser && (
-              <li onClick={handleLogout}>
-                <a>Logout</a>
+              <li>
+                <button type="button" onClick={handleLogout}>
+                  Logout
+                </button>
               </li>
             )}
           </ul>

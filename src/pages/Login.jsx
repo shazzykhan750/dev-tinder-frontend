@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/slices/userSlice";
 import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../utils/constants";
+
 const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("shahbazkhan@gmail.com");
+  const [password, setPassword] = useState("Shahbaz123@");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const disptach = useDispatch();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -36,13 +37,16 @@ const Login = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Login failed");
+        throw new Error(data.message || data.error || "Login failed");
       }
 
-      disptach(addUser(data.user));
-      navigate("/");
+      // Backend response:
+      // { user: {...} }
 
-      console.log(data.user);
+      dispatch(addUser(data.user));
+
+      // Go to protected route
+      navigate("/feed", { replace: true });
     } catch (err) {
       console.error("Login error:", err);
       setError(err.message || "Something went wrong");
@@ -52,7 +56,7 @@ const Login = () => {
   };
 
   return (
-    <div className=" flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center">
       <form onSubmit={handleSubmit}>
         <fieldset
           disabled={loading}
@@ -88,7 +92,7 @@ const Login = () => {
             <button
               type="button"
               className="absolute right-3 top-1/2 -translate-y-1/2"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
