@@ -17,11 +17,10 @@ const Feed = () => {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error("Something went wrong");
+        throw new Error(data.error || "Something went wrong");
       }
 
       dispatch(addFeed(data));
-      console.log(data, "feed data");
     } catch (err) {
       console.log(err);
     }
@@ -31,13 +30,17 @@ const Feed = () => {
     fetchFeedData();
   }, []);
 
+  if (!feedData || feedData.length === 0) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <h2 className="text-2xl font-bold">No more users available</h2>
+      </div>
+    );
+  }
+
   return (
-    <div>
-      {feedData && (
-        <div className="flex justify-center my-10">
-          <UserCard user={feedData[0]} />
-        </div>
-      )}
+    <div className="flex justify-center my-10">
+      <UserCard user={feedData[0]} />
     </div>
   );
 };

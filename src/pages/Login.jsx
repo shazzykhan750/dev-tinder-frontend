@@ -37,15 +37,11 @@ const Login = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || data.error || "Login failed");
+        throw new Error(data.error || data.message || "Login failed");
       }
-
-      // Backend response:
-      // { user: {...} }
 
       dispatch(addUser(data.user));
 
-      // Go to protected route
       navigate("/feed", { replace: true });
     } catch (err) {
       console.error("Login error:", err);
@@ -64,6 +60,7 @@ const Login = () => {
         >
           <h2 className="font-bold text-2xl">Login</h2>
 
+          {/* Email */}
           <label className="label">Email</label>
 
           <input
@@ -76,6 +73,7 @@ const Login = () => {
             required
           />
 
+          {/* Password */}
           <label className="label">Password</label>
 
           <div className="relative">
@@ -93,7 +91,6 @@ const Login = () => {
               type="button"
               className="absolute right-3 top-1/2 -translate-y-1/2"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
@@ -104,6 +101,18 @@ const Login = () => {
           <button type="submit" className="btn btn-neutral mt-4">
             {loading ? "Logging in..." : "Login"}
           </button>
+
+          {/* Signup Navigation */}
+          <p className="text-center text-sm mt-3">
+            New to DevTinder?{" "}
+            <button
+              type="button"
+              className="font-bold underline"
+              onClick={() => navigate("/signup")}
+            >
+              Sign Up
+            </button>
+          </p>
         </fieldset>
       </form>
     </div>

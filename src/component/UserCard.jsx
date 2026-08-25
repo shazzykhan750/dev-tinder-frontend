@@ -1,11 +1,15 @@
 import React from "react";
 import { BASE_URL } from "../utils/constants";
+import { useDispatch } from "react-redux";
+import { removeFeedUser } from "../utils/slices/feedSlice";
 
 const DEFAULT_IMAGE =
   "https://t3.ftcdn.net/jpg/07/24/59/76/360_F_724597608_pmo5BsVumFcFyHJKlASG2Y2KpkkfiYUU.jpg";
 
-const UserCard = ({ user }) => {
+const UserCard = ({ user, showActions = true }) => {
   const { _id, firstName, lastName, age, gender, photoUrl, aboutMe } = user;
+
+  const dispatch = useDispatch();
 
   const handleSendRequest = async (status, userId) => {
     try {
@@ -23,7 +27,7 @@ const UserCard = ({ user }) => {
         throw new Error(data.error || "Something went wrong");
       }
 
-      console.log(data);
+      dispatch(removeFeedUser(userId));
     } catch (error) {
       console.log(error);
     }
@@ -44,21 +48,24 @@ const UserCard = ({ user }) => {
 
         <p>{aboutMe || "I am a new user"}</p>
 
-        <div className="card-actions justify-end">
-          <button
-            className="btn btn-primary"
-            onClick={() => handleSendRequest("ignored", _id)}
-          >
-            Ignore
-          </button>
+        {/* Only show buttons when showActions is true */}
+        {showActions && (
+          <div className="card-actions justify-end">
+            <button
+              className="btn btn-primary"
+              onClick={() => handleSendRequest("ignored", _id)}
+            >
+              Ignore
+            </button>
 
-          <button
-            className="btn btn-secondary"
-            onClick={() => handleSendRequest("interested", _id)}
-          >
-            Interested
-          </button>
-        </div>
+            <button
+              className="btn btn-secondary"
+              onClick={() => handleSendRequest("interested", _id)}
+            >
+              Interested
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -4,15 +4,12 @@ import { addUser } from "../utils/slices/userSlice";
 import { useDispatch } from "react-redux";
 import UserCard from "./UserCard";
 
-const DEFAULT_IMAGE =
-  "https://t3.ftcdn.net/jpg/07/24/59/76/360_F_724597608_pmo5BsVumFcFyHJKlASG2Y2KpkkfiYUU.jpg";
-
 const EditProfile = ({ user }) => {
   const dispatch = useDispatch();
 
   const [firstName, setFirstName] = useState(user.firstName || "");
   const [lastName, setLastName] = useState(user.lastName || "");
-  const [photoUrl, setPhotoUrl] = useState(user.photoUrl || DEFAULT_IMAGE);
+  const [photoUrl, setPhotoUrl] = useState(user.photoUrl || "");
   const [age, setAge] = useState(user.age || "");
   const [gender, setGender] = useState(user.gender || "");
   const [aboutMe, setAboutMe] = useState(
@@ -52,15 +49,15 @@ const EditProfile = ({ user }) => {
         throw new Error(data.error || "Something went wrong");
       }
 
-      // Update Redux after successful API request
+      // Update Redux with updated user
       dispatch(addUser(data.user));
+
+      // Show success message
       setToggle(true);
 
       setTimeout(() => {
         setToggle(false);
       }, 3000);
-
-      console.log("Profile updated:", data);
     } catch (err) {
       console.log(err);
       setError(err.message);
@@ -71,7 +68,8 @@ const EditProfile = ({ user }) => {
 
   return (
     <div className="min-h-screen flex items-center justify-center gap-10 my-10">
-      {/* Edit Form */}
+      {/* ================= EDIT FORM ================= */}
+
       <form onSubmit={handleSubmit}>
         <fieldset
           disabled={loading}
@@ -112,7 +110,6 @@ const EditProfile = ({ user }) => {
             placeholder="https://example.com/photo.jpg"
             value={photoUrl}
             onChange={(e) => setPhotoUrl(e.target.value)}
-            required
           />
 
           {/* Age */}
@@ -143,7 +140,9 @@ const EditProfile = ({ user }) => {
             </option>
 
             <option value="male">Male</option>
+
             <option value="female">Female</option>
+
             <option value="other">Other</option>
           </select>
 
@@ -159,17 +158,21 @@ const EditProfile = ({ user }) => {
             required
           />
 
+          {/* Error */}
           {error && <p className="text-error text-sm mt-2">{error}</p>}
 
+          {/* Submit */}
           <button type="submit" className="btn btn-neutral mt-4">
             {loading ? "Saving..." : "Save Profile"}
           </button>
         </fieldset>
       </form>
 
-      {/* Live Preview */}
+      {/* ================= LIVE PREVIEW ================= */}
+
       <UserCard
         user={{
+          _id: user._id,
           firstName,
           lastName,
           photoUrl,
@@ -177,11 +180,15 @@ const EditProfile = ({ user }) => {
           gender,
           aboutMe,
         }}
+        showActions={false}
       />
+
+      {/* ================= SUCCESS TOAST ================= */}
+
       {toggle && (
         <div className="toast toast-top toast-center">
           <div className="alert alert-success">
-            <span>profile updated</span>
+            <span>Profile updated successfully</span>
           </div>
         </div>
       )}

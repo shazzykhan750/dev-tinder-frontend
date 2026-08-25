@@ -46,8 +46,6 @@ const Request = () => {
         throw new Error(data.error || "Something went wrong");
       }
 
-      console.log(data);
-
       // Refresh request list after accept/reject
       fetchRequestedUser();
     } catch (err) {

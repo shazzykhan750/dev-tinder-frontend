@@ -8,12 +8,18 @@ import Body from "./component/Body";
 import ProtectedRoute from "./component/ProtectedRoute";
 import Connection from "./pages/Connection";
 import Request from "./pages/Request";
+import SignUp from "./component/SignUp";
+import Chat from "./component/Chat";
 
 export const router = createBrowserRouter([
   // Public route
   {
     path: "/login",
     element: <Login />,
+  },
+  {
+    path: "/signup",
+    element: <SignUp />,
   },
 
   // Protected routes
@@ -31,6 +37,11 @@ export const router = createBrowserRouter([
             path: "/request",
             element: <Request />,
           },
+          {
+            path: "/chat/:touserid",
+            element: <Chat />,
+          },
+
           {
             path: "/connection",
             element: <Connection />,

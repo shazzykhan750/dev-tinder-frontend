@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BASE_URL } from "../utils/constants";
+import { Link } from "react-router-dom";
 
 const Connection = () => {
   const [connectionData, setConnectionData] = useState([]);
@@ -21,7 +22,6 @@ const Connection = () => {
       }
 
       setConnectionData(data);
-      console.log(data);
     } catch (err) {
       console.log(err);
       setError(err.message);
@@ -108,7 +108,9 @@ const Connection = () => {
                   </div>
 
                   {/* Message */}
-                  <button className="btn btn-primary btn-sm">Message</button>
+                  <Link to={`/chat/${user._id}`}>
+                    <button className="btn btn-primary btn-sm">Message</button>
+                  </Link>
                 </div>
               );
             })}
